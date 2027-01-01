@@ -14,10 +14,16 @@ def load_config(path: Path = CONFIG_PATH) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _similarity(a: str, b: str) -> float:
-    vectorizer = TfidfVectorizer(sublinear_tf=True, ngram_range=(1, 2), stop_words="english")
+def build_vectorizer() -> TfidfVectorizer:
+    return TfidfVectorizer(sublinear_tf=True, ngram_range=(1, 2), stop_words="english")
+
+
+def _similarity(a: str, b: str, fitted: TfidfVectorizer | None = None) -> float:
     try:
-        matrix = vectorizer.fit_transform([a, b])
+        if fitted is None:
+            matrix = build_vectorizer().fit_transform([a, b])
+        else:
+            matrix = fitted.transform([a, b])
     except ValueError:  # empty or stop-word-only text
         return 0.0
     return float(cosine_similarity(matrix[0], matrix[1])[0, 0])
@@ -31,7 +37,8 @@ def _canonical(skills: list[str]) -> set[str]:
     return found
 
 
-def score_match(resume: str, years: float, job: dict, config: dict | None = None) -> dict:
+def score_match(resume: str, years: float, job: dict, config: dict | None = None,
+                vectorizer: TfidfVectorizer | None = None) -> dict:
     config = config or load_config()
     weights, cap = config["weights"], config["cap"]
     have = set(extract_skills(resume)["canonical_skills"])
@@ -42,7 +49,7 @@ def score_match(resume: str, years: float, job: dict, config: dict | None = None
     coverage = {
         "mandatory": len(have & required) / len(required) if required else 0.0,
         "preferred": len(have & preferred) / len(preferred) if preferred else 0.0,
-        "similarity": _similarity(resume, job["description"]),
+        "similarity": _similarity(resume, job["description"], vectorizer),
         "experience": min(max(years, 0) / min_years, 1.0) if min_years else 1.0,
     }
     breakdown = {k: round(100 * weights[k] * v, 2) for k, v in coverage.items()}
