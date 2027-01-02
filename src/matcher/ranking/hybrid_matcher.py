@@ -53,6 +53,9 @@ def score_match(resume: str, years: float, job: dict, config: dict | None = None
         "similarity": _similarity(resume, job["description"], vectorizer),
         "experience": min(max(years, 0) / min_years, 1.0) if min_years else 1.0,
     }
+    # No recognised skill means no evidence: years alone must not earn points
+    if not have:
+        coverage = dict.fromkeys(coverage, 0.0)
     breakdown = {k: round(100 * weights[k] * v, 2) for k, v in coverage.items()}
     score = min(max(sum(breakdown.values()), 0.0), 100.0)
     capped = coverage["mandatory"] < cap["min_mandatory_coverage"] and score > cap["max_score"]

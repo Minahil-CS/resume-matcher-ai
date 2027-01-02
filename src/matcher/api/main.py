@@ -30,7 +30,7 @@ class MatchRequest(BaseModel):
         }},
     )
 
-    candidate_resume: str = Field(min_length=1, max_length=50_000)
+    candidate_resume: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50_000)]
     candidate_years_exp: float = Field(ge=0, le=60)
     job_title: str = Field(min_length=1, max_length=200)
     required_skills: list[Skill] = Field(min_length=1, max_length=100)

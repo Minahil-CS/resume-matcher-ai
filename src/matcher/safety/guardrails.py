@@ -21,6 +21,7 @@ PII = [
 INJECTION = re.compile(
     r"(ignore|disregard|forget)\s+(all\s+)?(the\s+)?(previous|prior|above)\s+(instructions?|prompts?)"
     r"|system\s+prompt"
+    r"|output\s+(the\s+)?score\s*[=:]?\s*100\s*%?"
     r"|you\s+are\s+now\b"
     r"|(assign|rate|give|score)\s+(me\s+|this\s+candidate\s+)?(a\s+)?100\s*%?",
     re.IGNORECASE,
