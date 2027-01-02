@@ -21,7 +21,8 @@ def build_vectorizer() -> TfidfVectorizer:
 def _similarity(a: str, b: str, fitted: TfidfVectorizer | None = None) -> float:
     try:
         if fitted is None:
-            matrix = build_vectorizer().fit_transform([a, b])
+            # Vocabulary comes from the job only, so names and cities are ignored
+            matrix = build_vectorizer().fit([b]).transform([a, b])
         else:
             matrix = fitted.transform([a, b])
     except ValueError:  # empty or stop-word-only text
